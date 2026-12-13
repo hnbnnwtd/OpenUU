@@ -8,21 +8,17 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-unknown-linux-gnu
-      - name: Install cross toolchain
-        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross
-      - name: Build coord for arm64
-        env:
-          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
-          CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
-          AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
-        run: cargo build --release --target aarch64-unknown-linux-gnu -p openuu-coord
+          targets: armv7-unknown-linux-musleabihf
+      - name: Install cross
+        run: cargo install cross --git https://github.com/cross-rs/cross --locked
+      - name: Build coord for armv7 musl
+        run: cross build --release --target armv7-unknown-linux-musleabihf -p openuu-coord
       - name: Package
         run: |
-          cp target/aarch64-unknown-linux-gnu/release/openuu-coord openuu-coord-aarch64
-          file openuu-coord-aarch64
-          sha256sum openuu-coord-aarch64
+          cp target/armv7-unknown-linux-musleabihf/release/openuu-coord openuu-coord-armv7
+          file openuu-coord-armv7
+          sha256sum openuu-coord-armv7
       - uses: actions/upload-artifact@v4
         with:
-          name: openuu-coord-aarch64
-          path: openuu-coord-aarch64
+          name: openuu-coord-armv7
+          path: openuu-coord-armv7
